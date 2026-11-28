@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0814">
+  <title>MASA VERIFY</title>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0814;
+      --panel: #171224;
+      --purple: #8b5cf6;
+      --purple-hover: #a78bfa;
+      --text: #f5f3ff;
+      --muted: #b8afca;
+      --border: #382b52;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 0%, #39215c 0, transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 460px;
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(23, 18, 36, 0.96);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .logo {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #a78bfa, #6d28d9);
+      color: white;
+      font-size: 32px;
+      font-weight: 900;
+      box-shadow: 0 8px 30px #8b5cf644;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      margin: 10px 0 24px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .notice {
+      padding: 14px;
+      margin: 0 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #100c19;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      text-align: left;
+    }
+
+    button,
+    .button {
+      width: 100%;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--purple);
+      color: white;
+      font-size: 15px;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    button:hover,
+    .button:hover {
+      background: var(--purple-hover);
+      transform: translateY(-1px);
+    }
+
+    .secondary {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      background: #211a30;
+      color: var(--text);
+    }
+
+    .secondary:hover {
+      background: #302343;
+    }
+
+    .footer {
+      margin-top: 22px;
+      color: #8e849f;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .footer a {
+      color: #c4b5fd;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding: 14px;
+      }
+
+      .card {
+        padding: 24px 18px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">M</div>
+
+    <section id="welcome">
+      <h1>MASA VERIFY</h1>
+      <p class="subtitle">
+        Discordアカウントでログインして、認証ロールを受け取ろう。
+      </p>
+
+      <div class="notice">
+        <strong>認証について</strong><br>
+        Discordログイン後、認証ロールを付けるか選べます。
+        「付ける」を選んだ場合は、最終確認でDiscordのメール認証状態を確認します。
+      </div>
+
+      <button id="startButton" type="button">
+        Discord認証を開始
+      </button>
+
+      <button id="declineButton" class="secondary" type="button">
+        今は認証しない
+      </button>
+
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section id="declined" class="hidden">
+      <h1>認証をキャンセルしました</h1>
+      <p class="subtitle">ロール付与の手続きは開始されていません。</p>
+      <button id="backButton" type="button">最初に戻る</button>
+    </section>
+
+    <footer class="footer">
+      <p>このサイトはDiscordのログイン情報やパスワードを直接取得しません。</p>
+      <p>
+        <a href="https://discord.com/" target="_blank" rel="noopener noreferrer">
+          Discord公式サイト
+        </a>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    // FadeHostで公開している認証サーバーのURL
+    const AUTH_SERVER = "https://verify-bot-main-verify.fadehost.app";
+
+    const startButton = document.getElementById("startButton");
+    const declineButton = document.getElementById("declineButton");
+    const backButton = document.getElementById("backButton");
+    const statusText = document.getElementById("status");
+    const welcomeSection = document.getElementById("welcome");
+    const declinedSection = document.getElementById("declined");
+
+    startButton.addEventListener("click", () => {
+      statusText.textContent = "Discordログイン画面へ移動します…";
+      startButton.disabled = true;
+
+      // OAuth2ログインはFadeHost側で処理する
+      window.location.href = AUTH_SERVER + "/auth/discord";
+    });
+
+    declineButton.addEventListener("click", () => {
+      welcomeSection.classList.add("hidden");
+      declinedSection.classList.remove("hidden");
+    });
+
+    backButton.addEventListener("click", () => {
+      declinedSection.classList.add("hidden");
+      welcomeSection.classList.remove("hidden");
+      startButton.disabled = false;
+      statusText.textContent = "";
+    });
+  </script>
+</body>
+</html>
